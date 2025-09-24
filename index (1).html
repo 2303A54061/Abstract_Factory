@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment System - Abstract Factory</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    label, select, input { margin: 0.5rem 0; display: block; }
+    button { margin-top: 1rem; padding: 0.5rem 1rem; }
+    #result { margin-top: 1rem; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <h1>Food Delivery - Payment System</h1>
+
+  <label for="paymentType">Select Payment Method:</label>
+  <select id="paymentType">
+    <option value="upi">UPI</option>
+    <option value="wallet">Wallet</option>
+    <option value="cod">Cash on Delivery</option>
+    <option value="creditCard">Credit Card</option>
+  </select>
+
+  <label for="amount">Enter Amount (₹):</label>
+  <input type="number" id="amount" placeholder="Enter amount" />
+
+  <button onclick="makePayment()">Pay Now</button>
+
+  <div id="result"></div>
+
+  <script>
+    // Product Interface
+    class PaymentMethod {
+      pay(amount) {
+        throw new Error("Method 'pay()' must be implemented.");
+      }
+    }
+
+    // Concrete Products
+    class UpiPayment extends PaymentMethod {
+      pay(amount) {
+        return `Paid ₹${amount} using UPI.`;
+      }
+    }
+
+    class WalletPayment extends PaymentMethod {
+      pay(amount) {
+        return `Paid ₹${amount} using Wallet.`;
+      }
+    }
+
+    class CodPayment extends PaymentMethod {
+      pay(amount) {
+        return `Payment of ₹${amount} will be collected on delivery (COD).`;
+      }
+    }
+
+    class CreditCardPayment extends PaymentMethod {
+      pay(amount) {
+        return `Paid ₹${amount} using Credit Card.`;
+      }
+    }
+
+    // Abstract Factory
+    class PaymentFactory {
+      createPaymentMethod() {
+        throw new Error("Method 'createPaymentMethod()' must be implemented.");
+      }
+    }
+
+    // Concrete Factories
+    class UpiPaymentFactory extends PaymentFactory {
+      createPaymentMethod() {
+        return new UpiPayment();
+      }
+    }
+
+    class WalletPaymentFactory extends PaymentFactory {
+      createPaymentMethod() {
+        return new WalletPayment();
+      }
+    }
+
+    class CodPaymentFactory extends PaymentFactory {
+      createPaymentMethod() {
+        return new CodPayment();
+      }
+    }
+
+    class CreditCardPaymentFactory extends PaymentFactory {
+      createPaymentMethod() {
+        return new CreditCardPayment();
+      }
+    }
+
+    // Client Function
+    function processPayment(factory, amount) {
+      const method = factory.createPaymentMethod();
+      return method.pay(amount);
+    }
+
+    // UI Logic
+    function makePayment() {
+      const paymentType = document.getElementById("paymentType").value;
+      const amount = parseFloat(document.getElementById("amount").value);
+
+      if (isNaN(amount) || amount <= 0) {
+        document.getElementById("result").innerText = "Please enter a valid amount.";
+        return;
+      }
+
+      let factory;
+
+      switch (paymentType) {
+        case "upi":
+          factory = new UpiPaymentFactory();
+          break;
+        case "wallet":
+          factory = new WalletPaymentFactory();
+          break;
+        case "cod":
+          factory = new CodPaymentFactory();
+          break;
+        case "creditCard":
+          factory = new CreditCardPaymentFactory();
+          break;
+        default:
+          document.getElementById("result").innerText = "Invalid payment method.";
+          return;
+      }
+
+      const message = processPayment(factory, amount);
+      document.getElementById("result").innerText = message;
+    }
+  </script>
+
+</body>
+</html>
